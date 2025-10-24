@@ -5,6 +5,11 @@ VisualStudioVersion = 17.9.34616.47
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "EF_Activity001", "EF_Activity001.csproj", "{564602CB-8539-4FD1-809D-7EFA833CF1BB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Activity0201_ExistingDbCore", "..\Activity0201_ExistingDbCore\Activity0201_ExistingDbCore.csproj", "{35C51D46-098E-413F-A93B-B40AD4AEF8BA}"
+	ProjectSection(ProjectDependencies) = postProject
+		{564602CB-8539-4FD1-809D-7EFA833CF1BB} = {564602CB-8539-4FD1-809D-7EFA833CF1BB}
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +20,10 @@ Global
 		{564602CB-8539-4FD1-809D-7EFA833CF1BB}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{564602CB-8539-4FD1-809D-7EFA833CF1BB}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{564602CB-8539-4FD1-809D-7EFA833CF1BB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{35C51D46-098E-413F-A93B-B40AD4AEF8BA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{35C51D46-098E-413F-A93B-B40AD4AEF8BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{35C51D46-098E-413F-A93B-B40AD4AEF8BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{35C51D46-098E-413F-A93B-B40AD4AEF8BA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
