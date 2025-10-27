@@ -3,6 +3,7 @@ using EF_Activity001;
 using InventoryModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using static Azure.Core.HttpHeader;
 
 public class Program
 {
@@ -13,6 +14,9 @@ public class Program
     {
         BuildOptions();
         Console.WriteLine(_configuration.GetConnectionString("InventoryManager"));
+        DeleteAllItems();
+        InsertItems();
+        UpdateItems();
         ListInventory();
     }
 
@@ -23,15 +27,53 @@ public class Program
         _optionsBuilder.UseSqlServer(_configuration.GetConnectionString("InventoryManager"));
     }
 
+    static void UpdateItems()
+    {
+        using (var db = new InventoryDbContext(_optionsBuilder.Options))
+        {
+            var items = db.Items.ToList();
+
+            foreach (var item in items)
+            {
+                item.LastModifiedUserId = 1;
+                item.CurrentOrFinalPrice = 9.99M;
+            }
+
+            db.Items.UpdateRange(items);
+            db.SaveChanges();
+        }
+    }
+
+    static void DeleteAllItems()
+    {
+        using (var db = new InventoryDbContext(_optionsBuilder.Options))
+        {
+            var items = db.Items.ToList();
+
+            foreach (var item in items)
+            {
+                item.LastModifiedUserId = 1;
+            }
+
+            db.Items.RemoveRange(items);
+            db.SaveChanges();
+        }
+    }
+
     static void InsertItems()
     {
         var items = new List<Item>() {
-            new Item() { Name = "Top Gun" },
-            new Item() { Name = "Batman Begins"},
-            new Item() { Name = "Inception" },
-            new Item() { Name = "Star Wars: The Empire Strikes Back"},
-            new Item() { Name = "Remember the Titans"}
+            new Item() { Name = "Top Gun", IsActive = true, Description= "I feelthe need, the need for speed", Notes = "Notes" },
+            new Item() { Name = "Batman Begins", IsActive = true, Description = "You either die the hero or live longenough to see yourself become the villain", Notes = "Notes" },
+            new Item() { Name = "Inception", IsActive = true, Description = "Youmustn't be afraid to dream a little bigger", Notes = "Notes" },
+            new Item() { Name = "Star Wars: The Empire Strikes Back", IsActive = true, Description = "He will join us or die, master", Notes = "Notes" },
+            new Item() { Name = "Remember the Titans", IsActive = true, Description = "Attitude reflects leadership", Notes = "Notes" }
         };
+
+        foreach (var item in items)
+        {
+            item.CreatedByUserId = 1;
+        }
 
         using (var db = new InventoryDbContext(_optionsBuilder.Options))
         {
