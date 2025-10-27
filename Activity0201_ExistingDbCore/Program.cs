@@ -1,45 +1,51 @@
-﻿using EF_Activity001;
+﻿using Activity0201_ExistingDbCore;
+using EF_Activity001;
+using InventoryModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
 public class Program
 {
     static IConfigurationRoot _configuration;
-    static DbContextOptionsBuilder<AdventureWorks2019Context> _optionsBuilder;
+    static DbContextOptionsBuilder<InventoryDbContext> _optionsBuilder;
 
-    private static void Main(string[] args)
+    static void Main(string[] args)
     {
-        BuildConfiguration();
         BuildOptions();
-        ListPeople();
-        Console.WriteLine("Hello, World!");
-    }
-
-    static void BuildConfiguration()
-    {
-        var builder = new ConfigurationBuilder()
-        .SetBasePath(Directory.GetCurrentDirectory())
-        .AddJsonFile("appsettings.json", optional: true, reloadOnChange: true);
-
-        _configuration = builder.Build();
+        Console.WriteLine(_configuration.GetConnectionString("InventoryManager"));
+        ListInventory();
     }
 
     static void BuildOptions()
     {
-        _optionsBuilder = new DbContextOptionsBuilder<AdventureWorks2019Context>();
-        _optionsBuilder.UseSqlServer(_configuration.GetConnectionString("AdventureWorks2019"));
+        _configuration = ConfigurationBuilderSingleton.ConfigurationRoot;
+        _optionsBuilder = new DbContextOptionsBuilder<InventoryDbContext>();
+        _optionsBuilder.UseSqlServer(_configuration.GetConnectionString("InventoryManager"));
     }
 
-    static void ListPeople()
+    static void InsertItems()
     {
-        using (var db = new AdventureWorks2019Context(_optionsBuilder.Options))
-        {
-            var people = db.People.OrderByDescending(x => x.LastName).Take(20).ToList();
+        var items = new List<Item>() {
+            new Item() { Name = "Top Gun" },
+            new Item() { Name = "Batman Begins"},
+            new Item() { Name = "Inception" },
+            new Item() { Name = "Star Wars: The Empire Strikes Back"},
+            new Item() { Name = "Remember the Titans"}
+        };
 
-            foreach (var person in people)
-            {
-                Console.WriteLine($"{person.FirstName} {person.LastName}");
-            }
+        using (var db = new InventoryDbContext(_optionsBuilder.Options))
+        {
+            db.AddRange(items);
+            db.SaveChanges();
+        }
+    }
+
+    static void ListInventory()
+    {
+        using (var db = new InventoryDbContext(_optionsBuilder.Options))
+        {
+            var items = db.Items.Take(5).OrderBy(x => x.Name).ToList();
+            items.ForEach(x => Console.WriteLine($"New Item: {x.Name}"));
         }
     }
 }
