@@ -1,18 +1,24 @@
 ﻿using Activity0201_ExistingDbCore;
+using AutoMapper;
 using EF_Activity001;
 using InventoryModels;
+using InventoryModels.DTO;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using static Azure.Core.HttpHeader;
+using Microsoft.Extensions.DependencyInjection;
 
 public class Program
 {
     static IConfigurationRoot _configuration;
     static DbContextOptionsBuilder<InventoryDbContext> _optionsBuilder;
+    private static MapperConfiguration _mapperConfig;
+    private static IMapper _mapper;
+    private static IServiceProvider _serviceProvider;
 
     static void Main(string[] args)
     {
         BuildOptions();
+        BuildMapper();
         Console.WriteLine(_configuration.GetConnectionString("InventoryManager"));
         DeleteAllItems();
         InsertItems();
@@ -25,6 +31,19 @@ public class Program
         _configuration = ConfigurationBuilderSingleton.ConfigurationRoot;
         _optionsBuilder = new DbContextOptionsBuilder<InventoryDbContext>();
         _optionsBuilder.UseSqlServer(_configuration.GetConnectionString("InventoryManager"));
+    }
+
+    static void BuildMapper()
+    {
+        var services = new ServiceCollection();
+        services.AddAutoMapper(typeof(InventoryMapper));
+        _serviceProvider = services.BuildServiceProvider();
+
+        _mapperConfig = new MapperConfiguration(cfg => {
+            cfg.AddProfile<InventoryMapper>();
+        });
+        _mapperConfig.AssertConfigurationIsValid();
+        _mapper = _mapperConfig.CreateMapper();
     }
 
     static void UpdateItems()
@@ -87,7 +106,8 @@ public class Program
         using (var db = new InventoryDbContext(_optionsBuilder.Options))
         {
             var items = db.Items.Take(5).OrderBy(x => x.Name).ToList();
-            items.ForEach(x => Console.WriteLine($"New Item: {x.Name}"));
+            var result = _mapper.Map<List<Item>, List<ItemDto>>(items);
+            result.ForEach(x => Console.WriteLine($"New Item: {x}"));
         }
     }
 }
