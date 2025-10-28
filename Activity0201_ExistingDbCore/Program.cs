@@ -1,5 +1,6 @@
 ﻿using Activity0201_ExistingDbCore;
 using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using EF_Activity001;
 using InventoryModels;
 using InventoryModels.DTO;
@@ -24,6 +25,69 @@ public class Program
         InsertItems();
         UpdateItems();
         ListInventory();
+        //GetItemsForListingLinq();
+        ListInventoryWithProjection();
+        ListCategoriesAndColors();
+    }
+
+    static void ListCategoriesAndColors()
+    {
+        using (var db = new InventoryDbContext(_optionsBuilder.Options))
+        {
+            var results = db.Categories.Select(x => new CategoryDto
+            {
+                Category = x.Name,
+                CategoryColor = new CategoryColorDto
+                {
+                    Color = x.CategoryColor.ColorValue
+                }
+            });
+
+            foreach (var c in results)
+            {
+                Console.WriteLine($"{c.Category} | {c.CategoryColor.Color}");
+            }
+        }
+    }
+
+    static void ListInventoryWithProjection()
+    {
+        using (var db = new InventoryDbContext(_optionsBuilder.Options))
+        {
+            var items = db.Items.Take(5)
+                    .OrderBy(x => x.Name)
+                    .ProjectTo<ItemDto>(_mapper.ConfigurationProvider)
+                    .ToList();
+            items.ForEach(x => Console.WriteLine($"New Item: {x}"));
+        }
+    }
+
+    static void GetItemsForListingLinq()
+    {
+        var minDateValue = new DateTime(2010, 1, 1);
+        var maxDateValue = new DateTime(2026, 1, 1);
+        using (var db = new InventoryDbContext(_optionsBuilder.Options))
+        {
+            var results = db.Items.Select(x => new GetItemsForListingWithDateDto
+            {
+                CreatedDate = x.CreatedDate,
+                CategoryName = x.Category.Name,
+                Description = x.Description,
+                IsActive = x.IsActive,
+                IsDeleted = x.IsDeleted,
+                Name = x.Name,
+                Notes = x.Notes
+            })
+                .Where(x => x.CreatedDate >= minDateValue && x.CreatedDate <= maxDateValue)
+                .OrderBy(y => y.CategoryName)
+                .ThenBy(z => z.Name)
+                .ToList();
+
+            foreach (var item in results)
+            {
+                Console.WriteLine($"ITEM {item.CategoryName}| {item.Name} - { item.Description}");
+            }
+        }
     }
 
     static void BuildOptions()
@@ -38,12 +102,7 @@ public class Program
         var services = new ServiceCollection();
         services.AddAutoMapper(typeof(InventoryMapper));
         _serviceProvider = services.BuildServiceProvider();
-
-        _mapperConfig = new MapperConfiguration(cfg => {
-            cfg.AddProfile<InventoryMapper>();
-        });
-        _mapperConfig.AssertConfigurationIsValid();
-        _mapper = _mapperConfig.CreateMapper();
+        _mapper = _serviceProvider.GetRequiredService<IMapper>();
     }
 
     static void UpdateItems()
