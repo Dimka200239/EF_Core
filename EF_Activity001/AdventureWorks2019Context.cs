@@ -8,11 +8,13 @@ public partial class AdventureWorks2019Context : DbContext
 {
     public AdventureWorks2019Context()
     {
+        ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
     }
 
     public AdventureWorks2019Context(DbContextOptions<AdventureWorks2019Context> options)
         : base(options)
     {
+        ChangeTracker.QueryTrackingBehavior = QueryTrackingBehavior.NoTracking;
     }
 
     public virtual DbSet<Address> Addresses { get; set; }
