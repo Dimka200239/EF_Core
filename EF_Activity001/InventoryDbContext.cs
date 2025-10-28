@@ -11,6 +11,7 @@ namespace EF_Activity001
         public DbSet<Item> Items { get; set; }
         public DbSet<Category> Categories { get; set; }
         public DbSet<CategoryColor> CategoryColors { get; set; }
+        public DbSet<Genre> Genres { get; set; }
 
         public InventoryDbContext() : base() { }
 
@@ -18,6 +19,14 @@ namespace EF_Activity001
             : base()
         {
 
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<ItemGenre>()
+                .HasIndex(ig => new { ig.ItemId, ig.GenreId })
+                .IsUnique()
+                .IsClustered(false);
         }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
