@@ -87,4 +87,9 @@ public partial class SalesPerson
     [ForeignKey("TerritoryId")]
     [InverseProperty("SalesPeople")]
     public virtual SalesTerritory? Territory { get; set; }
+
+    public override string ToString()
+    {
+        return $"BID: {BusinessEntityId} | TID: {TerritoryId} | Quota: { SalesQuota} | Bonus: { Bonus} | YTDSales: { SalesYtd}";
+    }
 }
